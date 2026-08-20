@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="{{ lang or site.lang }}">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
+    <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111416" media="(prefers-color-scheme: dark)">
+    <title>{% if title %}{{ title }} · {% endif %}{{ site.title }}</title>
+    <meta name="description" content="{{ summary or description or site.description }}">
+    <meta property="og:title" content="{% if title %}{{ title }} · {% endif %}{{ site.title }}">
+    <meta property="og:description" content="{{ summary or description or site.description }}">
+    <meta property="og:type" content="website">
+    <link rel="stylesheet" href="/assets/css/site.css">
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="wordmark" href="/" aria-label="{{ site.title }} home">
+          <span class="wordmark-mark" aria-hidden="true">∴</span>
+          <span>{{ site.title }}</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          {% for item in site.nav %}
+            <a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>
+          {% endfor %}
+        </nav>
+      </div>
+    </header>
+
+    <main id="main">
+      {{ content | safe }}
+    </main>
+
+    <footer class="site-footer">
+      <div class="shell footer-inner">
+        <p>© {{ buildYear }} {{ site.title }}. Built as plain static HTML.</p>
+        <p><a href="/about/">About this site</a></p>
+      </div>
+    </footer>
+  </body>
+</html>

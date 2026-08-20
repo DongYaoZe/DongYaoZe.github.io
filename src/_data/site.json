@@ -1,0 +1,32 @@
+{
+  "title": "Dong YaoZe",
+  "shortTitle": "DYZ",
+  "description": "Mathematics, research notes, software projects, and writing \u2014 kept in one durable public notebook.",
+  "lang": "en",
+  "nav": [
+    {
+      "label": "Projects",
+      "url": "/projects/"
+    },
+    {
+      "label": "Research",
+      "url": "/research/"
+    },
+    {
+      "label": "Writings",
+      "url": "/writings/"
+    },
+    {
+      "label": "Study Notes",
+      "url": "/notes/"
+    },
+    {
+      "label": "Downloads",
+      "url": "/downloads/"
+    },
+    {
+      "label": "About",
+      "url": "/about/"
+    }
+  ]
+}

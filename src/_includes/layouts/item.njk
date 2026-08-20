@@ -1,0 +1,20 @@
+---
+layout: layouts/base.njk
+---
+<article class="article shell">
+  <header class="article-header">
+    <p class="eyebrow">{{ kind or section or "Entry" }}{% if sample %} · sample{% endif %}</p>
+    <h1>{{ title }}</h1>
+    {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
+    <div class="article-meta">
+      {% if date %}<time datetime="{{ date.toISOString() }}">{{ date | readableDate(lang or site.lang) }}</time>{% endif %}
+      {% if status %}<span>{{ status }}</span>{% endif %}
+    </div>
+  </header>
+  <div class="prose">
+    {{ content | safe }}
+  </div>
+  <footer class="article-footer">
+    <a href="/{{ section }}/">← Back to {{ section }}</a>
+  </footer>
+</article>
