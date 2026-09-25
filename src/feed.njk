@@ -1,0 +1,25 @@
+---
+permalink: /feed.xml
+eleventyExcludeFromCollections: true
+sitemap: false
+---
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>{{ site.title }}</title>
+  <subtitle>{{ site.description }}</subtitle>
+  <link href="{{ site.url }}/feed.xml" rel="self"/>
+  <link href="{{ site.url }}/"/>
+  <updated>{{ buildDate }}</updated>
+  <id>{{ site.url }}/</id>
+  <author><name>{{ site.title }}</name></author>
+  {%- for item in collections.entries %}
+  <entry>
+    <title>{{ item.data.title }}</title>
+    <link href="{{ site.url }}{{ item.url }}"/>
+    <id>{{ site.url }}{{ item.url }}</id>
+    <published>{{ item.date | isoDate }}</published>
+    <updated>{{ (item.data.updated or item.date) | isoDate }}</updated>
+    <summary>{{ item.data.summary }}</summary>
+  </entry>
+  {%- endfor %}
+</feed>

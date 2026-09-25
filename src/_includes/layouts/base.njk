@@ -1,3 +1,6 @@
+{%- set metaTitle = (title + " · " + site.title) if title else site.title -%}
+{%- set metaDescription = summary or description or site.description -%}
+{%- set canonicalUrl = site.url + page.url -%}
 <!doctype html>
 <html lang="{{ lang or site.lang }}">
   <head>
@@ -6,11 +9,19 @@
     <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#f4f0e8" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#111416" media="(prefers-color-scheme: dark)">
-    <title>{% if title %}{{ title }} · {% endif %}{{ site.title }}</title>
-    <meta name="description" content="{{ summary or description or site.description }}">
-    <meta property="og:title" content="{% if title %}{{ title }} · {% endif %}{{ site.title }}">
-    <meta property="og:description" content="{{ summary or description or site.description }}">
-    <meta property="og:type" content="website">
+    <title>{{ metaTitle }}</title>
+    <meta name="description" content="{{ metaDescription }}">
+    {% if noindex %}<meta name="robots" content="noindex,follow">{% else %}<link rel="canonical" href="{{ canonicalUrl }}">{% endif %}
+    <meta property="og:title" content="{{ metaTitle }}">
+    <meta property="og:description" content="{{ metaDescription }}">
+    <meta property="og:type" content="{{ ogType or 'website' }}">
+    <meta property="og:site_name" content="{{ site.title }}">
+    {% if not noindex %}<meta property="og:url" content="{{ canonicalUrl }}">{% endif %}
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="{{ metaTitle }}">
+    <meta name="twitter:description" content="{{ metaDescription }}">
+    <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }} — new entries" href="/feed.xml">
     <link rel="stylesheet" href="/assets/css/site.css">
   </head>
   <body>
@@ -21,22 +32,29 @@
           <span class="wordmark-mark" aria-hidden="true">∴</span>
           <span>{{ site.title }}</span>
         </a>
-        <nav class="site-nav" aria-label="Primary navigation">
-          {% for item in site.nav %}
-            <a href="{{ item.url }}"{% if page.url == item.url %} aria-current="page"{% endif %}>{{ item.label }}</a>
+        <nav class="site-nav" aria-label="Primary">
+          {% for item in site.nav -%}
+            {%- set isExact = page.url == item.url -%}
+            {%- set isSection = (not isExact) and section and (item.key == section) -%}
+            <a href="{{ item.url }}"{% if isExact %} aria-current="page"{% elif isSection %} aria-current="true"{% endif %}>{{ item.label }}</a>
           {% endfor %}
         </nav>
       </div>
     </header>
 
-    <main id="main">
+    <main id="main" tabindex="-1">
       {{ content | safe }}
     </main>
 
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <p>© {{ buildYear }} {{ site.title }}. Built as plain static HTML.</p>
-        <p><a href="/about/">About this site</a></p>
+        <p>© {{ buildYear }} {{ site.title }}. Plain static HTML, one stylesheet, no scripts, no tracking.</p>
+        <nav class="footer-links" aria-label="Elsewhere">
+          <a href="{{ site.github }}">GitHub</a>
+          <a href="{{ site.sourceRepo }}">Site source</a>
+          <a href="/feed.xml">Feed</a>
+          <a href="/about/">About this site</a>
+        </nav>
       </div>
     </footer>
   </body>

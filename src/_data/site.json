@@ -1,32 +1,18 @@
 {
   "title": "Dong YaoZe",
   "shortTitle": "DYZ",
-  "description": "Mathematics, research notes, software projects, and writing \u2014 kept in one durable public notebook.",
+  "url": "https://dongyaoze.github.io",
+  "description": "Mathematics, research notebooks, software projects, study notes, and writing — kept in one durable public notebook.",
   "lang": "en",
+  "github": "https://github.com/DongYaoZe",
+  "githubRepos": "https://github.com/DongYaoZe?tab=repositories",
+  "sourceRepo": "https://github.com/DongYaoZe/DongYaoZe.github.io",
   "nav": [
-    {
-      "label": "Projects",
-      "url": "/projects/"
-    },
-    {
-      "label": "Research",
-      "url": "/research/"
-    },
-    {
-      "label": "Writings",
-      "url": "/writings/"
-    },
-    {
-      "label": "Study Notes",
-      "url": "/notes/"
-    },
-    {
-      "label": "Downloads",
-      "url": "/downloads/"
-    },
-    {
-      "label": "About",
-      "url": "/about/"
-    }
+    { "key": "projects", "label": "Projects", "url": "/projects/" },
+    { "key": "research", "label": "Research", "url": "/research/" },
+    { "key": "writings", "label": "Writings", "url": "/writings/" },
+    { "key": "notes", "label": "Study Notes", "url": "/notes/" },
+    { "key": "downloads", "label": "Downloads", "url": "/downloads/" },
+    { "key": "about", "label": "About", "url": "/about/" }
   ]
 }
