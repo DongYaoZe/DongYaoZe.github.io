@@ -1,7 +1,8 @@
 ---
 layout: layouts/base.njk
 title: About
-description: About Dong YaoZe and the purpose of this site.
+description: Who Dong YaoZe is, how this site is organized, and the publishing principles behind it.
+section: about
 permalink: /about/
 ---
 <section class="page-hero shell">
@@ -12,15 +13,31 @@ permalink: /about/
 <section class="shell about-grid">
   <div class="prose">
     <h2>Dong YaoZe</h2>
-    <p>The portfolio is designed for work that crosses mathematics, scientific research, software, and literature. Individual entries can be concise or extensive; the common requirement is that each one should explain enough of its context to stand on its own.</p>
-    <p>The current build is an initial local scaffold. Biographical details, links, and substantive project descriptions will be added only through a separate editorial pass.</p>
+    <p>I'm a student researcher and software builder who also writes and develops open educational materials. My work crosses mathematics, AI systems, software tools, technical communication, and broader interdisciplinary study. I am an undergraduate at the Kuang Yaming Honors School of Nanjing University, where I started in 2025.</p>
+    <p>This site is the durable public index for that work: projects I build, research questions I investigate, essays and literary writing, study notes, and selected educational resources. Each page should preserve enough context to be useful after the immediate project is over, including what is finished, what is exploratory, and where the public source material can be found.</p>
+    <h3>What I work on</h3>
+    <ul>
+      <li><strong>Research:</strong> mathematical questions, quantitative and AI-related experiments, and research notes that keep the reasoning trail visible.</li>
+      <li><strong>Software:</strong> tools and experiments built mainly around Python, TypeScript, C++, LaTeX, automation, and reproducible workflows.</li>
+      <li><strong>Writing:</strong> technical explanations alongside essays and literary work.</li>
+      <li><strong>Open education:</strong> unofficial textbook solutions, a translation project, course notes, and other learning materials intended to be inspectable and reusable where rights permit.</li>
+    </ul>
+    <h3>Contact and source code</h3>
+    <p><a href="{{ site.github }}">GitHub</a> is the default public contact point and the source of truth for repositories. Any direct email or social links I choose to expose publicly are kept on that profile rather than duplicated here.</p>
+    <h3>How the site is organized</h3>
+    <p>Six sections hold everything public: <a href="/projects/">Projects</a>, <a href="/research/">Research</a>, <a href="/writings/">Writings</a>, <a href="/notes/">Study Notes</a>, <a href="/downloads/">Downloads</a>, and this page. A secondary <a href="/education/">Education</a> catalog records books, solution sets, and translations together with their rights status. Code and repository activity stay on GitHub; long-form context, research trails, and archives stay here.</p>
+    <h3>About this site</h3>
+    <p>Built with Eleventy from Markdown and Nunjucks, with one hand-written stylesheet, no client-side scripts, and no analytics. The <a href="{{ site.sourceRepo }}">source</a> is public. Every build runs a release gate that checks text integrity, publication boundaries, internal links, and metadata before anything is deployed, and new entries are announced in the <a href="/feed.xml">feed</a>.</p>
   </div>
   <aside class="principles">
     <p class="eyebrow">Publishing principles</p>
     <ul>
       <li>Public by deliberate selection, not by folder mirroring.</li>
-      <li>Prefer durable URLs and plain text sources.</li>
+      <li>Prefer durable URLs and plain-text sources.</li>
       <li>Keep project history and uncertainty visible when useful.</li>
+      <li>Keep project status and scientific conclusion on separate axes.</li>
+      <li>Never publish literary text that has not been verified against its original.</li>
+      <li>Link educational works; redistribute them only after a rights review.</li>
       <li>Do not publish private repositories or administrative material.</li>
     </ul>
   </aside>

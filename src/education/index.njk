@@ -1,0 +1,28 @@
+---
+layout: layouts/base.njk
+title: Education
+description: Books, solution sets, and translations catalogued with their upstream work, the author's role, and a plain-language rights status. A secondary collection; nothing here is redistributed without clearance.
+section: education
+permalink: /education/
+---
+<section class="page-hero shell">
+  <p class="eyebrow">Books, solutions & translations</p>
+  <h1>Education</h1>
+  <p class="lede">A secondary catalog of educational works: what each one is, which textbook it belongs to, what role I played, and what its rights status allows. Project stories stay in <a href="/projects/">Projects</a>; course notes stay in <a href="/notes/">Study Notes</a>.</p>
+  <div class="notice"><p>Public repositories are linked, not mirrored. A record here does not imply that the compiled book may be redistributed; a download appears only when every component of the exact file has a documented rights basis.</p></div>
+</section>
+
+<section class="shell collection-grid" aria-label="Education records">
+  {% for item in collections.education | sortBy("order") %}
+    <article class="card">
+      <p class="card-kind"><span>{{ item.data.educationType | labelize }}</span><span>{{ item.data.workLang }}</span></p>
+      <h2><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
+      <p>{{ item.data.summary }}</p>
+      <p class="badges"><span class="badge badge-hold">{{ item.data.rightsStatus | labelize }}</span><span class="badge">{% if item.data.artifactStatus == "cleared" %}download available{% else %}no download{% endif %}</span></p>
+    </article>
+  {% endfor %}
+</section>
+
+<section class="shell section-block">
+  <p class="section-note">Two further solution projects, for Liang Kunmiao's <em>Mechanics</em> and for Xie Huimin's <em>Mathematical Analysis Problem-Session Lectures</em>, are public on GitHub and listed in the <a href="/projects/#catalog-title">repository catalog</a>. They are not catalogued here until their use of scanned source pages and original figures has been reviewed.</p>
+</section>

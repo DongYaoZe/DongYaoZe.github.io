@@ -1,8 +1,30 @@
 ---
-layout: layouts/collection.njk
-title: "Research"
-eyebrow: "Questions & evidence"
-description: "Selected research narratives, exploratory models, and results with enough context to be followed."
-collectionName: research
+layout: layouts/base.njk
+title: Research
+description: Questions, methods, evidence, revisions, negative results, and open uncertainty, with project status and scientific conclusion kept apart.
+section: research
 permalink: /research/
 ---
+<section class="page-hero shell">
+  <p class="eyebrow">Questions & evidence</p>
+  <h1>Research</h1>
+  <p class="lede">Questions, methods, evidence, revisions, negative results, and open uncertainty. Pages here show the question, the model, the evidence, and what remains uncertain, not only the polished endpoint.</p>
+  <div class="notice"><p><strong>Two axes, never one.</strong> Project status describes the state of the work. Conclusion labels describe only the evidence reported on the page. A completed project is not a proven claim, and a negative result is a result.</p></div>
+</section>
+
+<section class="shell collection-grid" aria-label="Research entries">
+  {% for item in collections.research | reverse %}
+    <article class="card">
+      <p class="card-kind"><span>{{ (item.data.entry_type | labelize) or item.data.kind }}</span>{% if item.data.updated %}<time datetime="{{ item.data.updated | isoDate }}">Updated {{ item.data.updated | readableDate }}</time>{% elif item.date %}<time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate }}</time>{% endif %}</p>
+      <h2><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
+      <p>{{ item.data.question or item.data.summary }}</p>
+      <p class="badges">
+        {% if item.data.project_status %}<span class="badge badge-project">Project: {{ item.data.project_status | labelize }}</span>{% endif %}
+        {% if item.data.conclusion_status %}<span class="badge badge-conclusion">Conclusion: {{ item.data.conclusion_status | labelize }}</span>{% endif %}
+        {% if item.data.evidence_availability %}<span class="badge">Evidence: {{ item.data.evidence_availability | labelize }}</span>{% endif %}
+      </p>
+    </article>
+  {% else %}
+    <div class="empty-state"><p>No public research entries yet.</p></div>
+  {% endfor %}
+</section>

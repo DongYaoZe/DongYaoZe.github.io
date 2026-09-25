@@ -1,8 +1,67 @@
 ---
-layout: layouts/collection.njk
-title: "Projects"
-eyebrow: "Build & maintain"
-description: "Public software, tools, and long-lived project stories."
-collectionName: projects
+layout: layouts/base.njk
+title: Projects
+description: Public software, tools, and long-lived project stories, plus a catalog of every public repository.
+section: projects
 permalink: /projects/
 ---
+<section class="page-hero shell">
+  <p class="eyebrow">Build & maintain</p>
+  <h1>Projects</h1>
+  <p class="lede">Project stories explain why a piece of software exists and where its boundary is. The catalog below accounts for every public repository, including forks and meta repositories, so nothing is hidden and nothing is inflated.</p>
+  <p class="utility-links"><a class="chip" href="{{ site.githubRepos }}">All public repositories on GitHub ↗</a></p>
+</section>
+
+<section class="shell" aria-labelledby="stories-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Stories</p>
+      <h2 id="stories-title">Project stories</h2>
+    </div>
+    <p>Long-form pages for projects that benefit from explanation. Code and current state live in the repositories.</p>
+  </div>
+  <div class="card-grid">
+    {% for item in collections.projects | reverse %}
+      <article class="card">
+        <p class="card-kind"><span>{{ item.data.kind }}</span>{% if item.data.status %}<span>{{ item.data.status }}</span>{% endif %}</p>
+        <h3><a href="{{ item.url }}">{{ item.data.title }}</a></h3>
+        <p>{{ item.data.summary }}</p>
+        <p class="card-links">{% if item.data.repository %}<a href="{{ item.data.repository }}">Repository ↗</a>{% endif %}{% if item.data.live %}<a href="{{ item.data.live }}">Live site ↗</a>{% endif %}{% if item.data.education %}<a href="{{ item.data.education }}">Catalog record</a>{% endif %}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="shell section-block" id="catalog" aria-labelledby="catalog-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Catalog</p>
+      <h2 id="catalog-title">All {{ repos.repos.length }} public repositories</h2>
+    </div>
+    <p>Grouped by theme, one line each. Snapshot of {{ repos.snapshot }}; GitHub remains the source of truth for code, releases, and activity.</p>
+  </div>
+  {% for group in repos.groups %}
+    {% set members = repos.repos | where("group", group.id) %}
+    {% if members.length %}
+    <h3 class="catalog-group">{{ group.title }}</h3>
+    <p class="catalog-blurb">{{ group.blurb }}</p>
+    <ul class="repo-list">
+      {% for repo in members %}
+        <li>
+          <div class="repo-name"><a href="{{ repo.url }}">{{ repo.name }}</a>{% if repo.fork %}<span class="badge badge-fork">fork</span>{% elif repo.label %}<span class="badge">{{ repo.label }}</span>{% endif %}</div>
+          <p class="repo-line">{{ repo.oneLiner }}{% if repo.original %}<span class="repo-original" lang="{{ repo.originalLang or 'zh-CN' }}">{{ repo.original }}</span>{% endif %}</p>
+          <p class="repo-links">
+            {% if repo.language %}<span>{{ repo.language }}</span>{% endif %}
+            <a href="{{ repo.url }}">Code ↗</a>
+            {% if repo.story %}<a href="{{ repo.story }}">Story</a>{% endif %}
+            {% if repo.education %}<a href="{{ repo.education }}">Catalog record</a>{% endif %}
+            {% if repo.live %}<a href="{{ repo.live }}">Live ↗</a>{% endif %}
+            {% if repo.forkOf %}<a href="{{ repo.forkOf }}">Upstream ↗</a>{% endif %}
+          </p>
+        </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+  {% endfor %}
+  <p class="section-note">Public visibility is not redistribution permission. Solution and translation projects are linked, not mirrored; the <a href="/education/">Education</a> catalog states their rights status.</p>
+</section>
