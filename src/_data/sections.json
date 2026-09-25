@@ -1,0 +1,9 @@
+{
+  "projects": { "label": "Projects", "eyebrow": "Build & maintain", "promise": "Public software, tools, and long-lived project stories, plus a catalog of every public repository.", "url": "/projects/" },
+  "research": { "label": "Research", "eyebrow": "Questions & evidence", "promise": "Questions, models, evidence, revisions, negative results, and open uncertainty.", "url": "/research/" },
+  "writings": { "label": "Writings", "eyebrow": "Essays & literature", "promise": "Essays, poetry, fiction, and other writing, presented in the original language.", "url": "/writings/" },
+  "notes": { "label": "Study Notes", "eyebrow": "Learn in public", "promise": "Reusable explanations; the graph-connected course notes are read in Polymath.", "url": "/notes/" },
+  "downloads": { "label": "Downloads", "eyebrow": "Share", "promise": "Deliberately public artifacts that are safe and useful to redistribute.", "url": "/downloads/" },
+  "about": { "label": "About", "eyebrow": "Context", "promise": "Who this is, how the site is organized, and the publishing principles behind it.", "url": "/about/" },
+  "education": { "label": "Education", "eyebrow": "Books, solutions & translations", "promise": "Catalog records for educational works, each with its rights status stated plainly.", "url": "/education/" }
+}

@@ -1,30 +1,37 @@
 ---
 layout: layouts/base.njk
 ---
+{%- set meta = sections[section] -%}
 <section class="page-hero shell">
-  <p class="eyebrow">{{ eyebrow }}</p>
+  <p class="eyebrow">{{ eyebrow or meta.eyebrow }}</p>
   <h1>{{ title }}</h1>
   <p class="lede">{{ description }}</p>
 </section>
+
+{% if content | trim %}
+<section class="shell intro-block">
+  <div class="prose prose-compact">{{ content | safe }}</div>
+</section>
+{% endif %}
 
 <section class="shell collection-grid" aria-label="{{ title }} entries">
   {% set entries = collections[collectionName] | reverse %}
   {% if entries.length %}
     {% for item in entries %}
-      <article class="entry-card">
-        <div class="entry-meta">
+      <article class="card">
+        <p class="card-kind">
           {% if item.data.kind %}<span>{{ item.data.kind }}</span>{% endif %}
-          {% if item.date %}<time datetime="{{ item.date.toISOString() }}">{{ item.date | readableDate(item.data.lang or site.lang) }}</time>{% endif %}
-          {% if item.data.sample %}<span class="sample-label">sample</span>{% endif %}
-        </div>
-        <h2><a href="{{ item.data.externalUrl or item.url }}">{{ item.data.title }}</a></h2>
+          {% if item.date %}<time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate(item.data.lang or site.lang) }}</time>{% endif %}
+          {% if item.data.externalOnly %}<span>reads elsewhere</span>{% endif %}
+        </p>
+        <h2{% if item.data.lang and item.data.lang != site.lang %} lang="{{ item.data.lang }}"{% endif %}><a href="{{ item.data.externalUrl or item.url }}">{{ item.data.title }}{% if item.data.externalOnly %} ↗{% endif %}</a></h2>
         <p>{{ item.data.summary }}</p>
         {% if item.data.status %}<p class="status">{{ item.data.status }}</p>{% endif %}
       </article>
     {% endfor %}
   {% else %}
     <div class="empty-state">
-      <p>No public entries yet. This section is ready for Markdown files when the editorial material arrives.</p>
+      <p>{{ emptyText or "Nothing is public here yet. This section is ready for Markdown files when the material arrives." }}</p>
     </div>
   {% endif %}
 </section>

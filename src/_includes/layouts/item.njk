@@ -1,20 +1,43 @@
 ---
 layout: layouts/base.njk
 ---
+{%- set meta = sections[section] -%}
 <article class="article shell">
   <header class="article-header">
-    <p class="eyebrow">{{ kind or section or "Entry" }}{% if sample %} · sample{% endif %}</p>
+    <p class="eyebrow"><a href="{{ meta.url }}">{{ meta.label }}</a>{% if kind %} · {{ kind }}{% endif %}</p>
     <h1>{{ title }}</h1>
     {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
-    <div class="article-meta">
-      {% if date %}<time datetime="{{ date.toISOString() }}">{{ date | readableDate(lang or site.lang) }}</time>{% endif %}
-      {% if status %}<span>{{ status }}</span>{% endif %}
-    </div>
+    <dl class="article-meta">
+      {% if date %}<div><dt>Published</dt><dd><time datetime="{{ date | isoDate }}">{{ date | readableDate(lang or site.lang) }}</time></dd></div>{% endif %}
+      {% if updated %}<div><dt>Updated</dt><dd><time datetime="{{ updated | isoDate }}">{{ updated | readableDate(lang or site.lang) }}</time></dd></div>{% endif %}
+      {% if status %}<div><dt>Status</dt><dd>{{ status }}</dd></div>{% endif %}
+      {% if project_status %}<div><dt>Project</dt><dd><span class="badge badge-project">{{ project_status | labelize }}</span></dd></div>{% endif %}
+      {% if conclusion_status %}<div><dt>Conclusion</dt><dd><span class="badge badge-conclusion">{{ conclusion_status | labelize }}</span></dd></div>{% endif %}
+      {% if evidence_availability %}<div><dt>Evidence</dt><dd>{{ evidence_availability | labelize }}</dd></div>{% endif %}
+      {% if publication_status %}<div><dt>Document</dt><dd>{{ publication_status | labelize }}</dd></div>{% endif %}
+    </dl>
+    {% if repository or live or education %}
+    <p class="article-links">
+      {% if repository %}<a class="chip" href="{{ repository }}">Repository ↗</a>{% endif %}
+      {% if live %}<a class="chip" href="{{ live }}">Live site ↗</a>{% endif %}
+      {% if education %}<a class="chip" href="{{ education }}">Catalog record</a>{% endif %}
+    </p>
+    {% endif %}
   </header>
-  <div class="prose">
+  <div class="prose{% if form == 'poetry' %} poem{% endif %}">
     {{ content | safe }}
   </div>
+  {% if authorship or editorial_material or text_integrity %}
+  <aside class="provenance" aria-label="Provenance">
+    <p class="eyebrow">Provenance</p>
+    <ul>
+      {% if authorship %}<li>Authorship: {{ authorship | labelize }}</li>{% endif %}
+      {% if editorial_material and editorial_material != "none" %}<li>Later editorial material: {{ editorial_material | labelize }}, kept separate from the original text</li>{% endif %}
+      {% if text_integrity %}<li>Text integrity: {{ text_integrity | labelize }}</li>{% endif %}
+    </ul>
+  </aside>
+  {% endif %}
   <footer class="article-footer">
-    <a href="/{{ section }}/">← Back to {{ section }}</a>
+    <a href="{{ meta.url }}">← Back to {{ meta.label }}</a>
   </footer>
 </article>

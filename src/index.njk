@@ -1,64 +1,91 @@
 ---
 layout: layouts/base.njk
 title: Home
-description: A durable public home for projects, research notes, writing, study notes, and selected downloads.
+description: Dong YaoZe's public notebook — mathematics, research notebooks, software projects, study notes, writing, and selected downloads, organized for a few clear starting points or the full archive.
 permalink: /
 ---
-<section class="home-hero shell">
+<section class="hero shell">
   <div class="hero-copy">
-    <p class="eyebrow">Portfolio · notebook · archive</p>
-    <h1>Work that can be read,<br>revisited, and built on.</h1>
-    <p class="lede">A public home for mathematics, agent infrastructure, research notes, software projects, study notes, and writing. Fewer feeds, clearer paths, durable pages.</p>
+    <p class="eyebrow">Dong YaoZe · research · engineering · open learning</p>
+    <h1>I research difficult questions, build useful tools, and turn what I learn into durable public notes.</h1>
+    <p class="lede">Mathematics, research notebooks, software projects, study notes, writing, and selected downloads — organized so you can start with a few representative pieces or explore the full archive.</p>
     <div class="hero-actions">
-      <a class="button" href="/projects/">Browse projects</a>
-      <a class="text-link" href="/writings/">Read writings →</a>
+      <a class="button" href="#starting-points">Start with selected work</a>
+      <a class="text-link" href="#sections">Browse all sections →</a>
     </div>
   </div>
-  <aside class="index-note" aria-label="Site index">
-    <p class="eyebrow">Index</p>
-    <dl>
-      <div><dt>Build</dt><dd>Projects and tools</dd></div>
-      <div><dt>Investigate</dt><dd>Research narratives</dd></div>
-      <div><dt>Write</dt><dd>Essays and literature</dd></div>
-      <div><dt>Learn</dt><dd>Study notes</dd></div>
-      <div><dt>Share</dt><dd>Public downloads</dd></div>
-    </dl>
+  <aside class="site-map" aria-labelledby="site-map-title">
+    <p class="eyebrow" id="site-map-title">On this site</p>
+    <ol>
+      <li><span>Build</span><a href="/projects/">Projects</a></li>
+      <li><span>Investigate</span><a href="/research/">Research</a></li>
+      <li><span>Write</span><a href="/writings/">Writings</a></li>
+      <li><span>Learn</span><a href="/notes/">Study Notes</a></li>
+      <li><span>Share</span><a href="/downloads/">Downloads</a></li>
+      <li><span>Context</span><a href="/about/">About</a></li>
+    </ol>
   </aside>
+  <span class="hero-mark" aria-hidden="true">∴</span>
 </section>
 
-<section class="shell section-block">
+<section class="shell section-block" id="starting-points" aria-labelledby="starting-points-title">
   <div class="section-heading">
     <div>
       <p class="eyebrow">Selected</p>
-      <h2>Starting points</h2>
+      <h2 id="starting-points-title">Starting points</h2>
     </div>
-    <p>Public projects and selected writings are now indexed here; unfinished or rights-sensitive material stays outside the live site until its publication boundary is clear.</p>
+    <p>A small, hand-picked set that spans the different kinds of work here. Representative rather than newest, and deliberately kept short.</p>
   </div>
-  <div class="feature-grid">
-    {% for item in collections.featured | reverse %}
-      <article class="feature-card">
-        <p class="entry-meta"><span>{{ item.data.kind }}</span>{% if item.data.sample %}<span class="sample-label">sample</span>{% endif %}</p>
+  <div class="card-grid">
+    {% for pick in home.startingPoints %}
+      {% set item = collections.all | byUrl(pick.url) %}
+      {% if item %}
+      <article class="card">
+        <p class="card-kind"><span>{{ sections[item.data.section].label }}</span>{% if item.data.kind %}<span>{{ item.data.kind }}</span>{% endif %}</p>
         <h3><a href="{{ item.url }}">{{ item.data.title }}</a></h3>
-        <p>{{ item.data.summary }}</p>
+        <p>{{ pick.why or item.data.summary }}</p>
       </article>
+      {% endif %}
     {% endfor %}
   </div>
+  <p class="section-note">These are starting points, not the full archive.</p>
 </section>
 
-<section class="shell section-block compact-grid">
-  <div>
-    <p class="eyebrow">Research</p>
-    <h2>Ideas with a trail.</h2>
+<section class="shell section-block" id="sections" aria-labelledby="sections-title">
+  <div class="section-heading">
+    <div>
+      <p class="eyebrow">Browse the archive</p>
+      <h2 id="sections-title">Choose a section</h2>
+    </div>
+    <p>Six permanent sections hold everything that is public. Each index is complete for its kind of work.</p>
   </div>
-  <p>Research pages are meant to show the question, model, evidence, revisions, and what remains uncertain — not only the polished endpoint.</p>
-  <a class="text-link" href="/research/">Research index →</a>
+  <ol class="directory">
+    {% for item in site.nav %}
+      {% set s = sections[item.key] %}
+      <li>
+        <a href="{{ s.url }}">
+          <span class="directory-index" aria-hidden="true">{{ "0" + loop.index }}</span>
+          <span class="directory-title">{{ s.label }}</span>
+          <span class="directory-promise">{{ s.promise }}</span>
+          <span class="directory-cta">Open index →</span>
+        </a>
+      </li>
+    {% endfor %}
+  </ol>
+  <p class="section-note">Also: <a href="/education/">Education</a>, a secondary catalog of books, solution sets, and translations, each with its rights status stated plainly.</p>
 </section>
 
-<section class="shell section-block compact-grid">
+<section class="shell section-block principles-strip" aria-label="How the work is published">
   <div>
-    <p class="eyebrow">Writings</p>
-    <h2>Technical and literary work can live together.</h2>
+    <p class="eyebrow">Build with context</p>
+    <p>Projects explain what problem they solve, where their boundary is, and where the code lives. GitHub holds the current state; this site holds the story.</p>
   </div>
-  <p>Essays, poetry, fiction, and project stories share the same Markdown pipeline while keeping their own section and tone.</p>
-  <a class="text-link" href="/writings/">Writing index →</a>
+  <div>
+    <p class="eyebrow">Research with a trail</p>
+    <p>Questions, evidence, revisions, negative results, and open uncertainty stay visible. Project status and scientific conclusion are kept apart.</p>
+  </div>
+  <div>
+    <p class="eyebrow">Publish deliberately</p>
+    <p>Public pages and downloads are selected on purpose, not mirrored from working folders. Rights-sensitive material stays out until it is cleared.</p>
+  </div>
 </section>

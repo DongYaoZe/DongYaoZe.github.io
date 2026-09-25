@@ -1,0 +1,9 @@
+{
+  "startingPoints": [
+    { "url": "/projects/polymath/", "why": "A deployed learning graph that is becoming the public reading layer for course notes and blog posts, with a deliberate public/private data boundary." },
+    { "url": "/projects/translate-ladw/", "why": "A maintained Chinese translation of an open linear-algebra textbook, re-aligned against the author's 2026 edition." },
+    { "url": "/research/beyond-slater/", "why": "A research notebook that re-frames an early effective-nuclear-charge project as a falsifiable model search. No new rule is claimed yet." },
+    { "url": "/projects/texpage-bridge/", "why": "A broker that lets editing agents compile LaTeX in the cloud without ever holding browser sessions, Git credentials, or signed URLs." },
+    { "url": "/projects/visual-chem/", "why": "Twelve bilingual, scroll-driven chemistry stories in which the diagrams, animations, and equations are one computed state." }
+  ]
+}
