@@ -1,13 +1,29 @@
 ---
+# EDITORIAL QUARANTINE. Do not publish this file as it stands.
+#
+# Every non-ASCII character in this entry (the Chinese title, summary, poem and
+# commentary) was replaced by "?" before the file was first committed, so the
+# text below is NOT the poem. It is kept only so the line structure can be
+# compared against a recovered copy.
+#
+# To restore: paste the author's original text over the body, title, summary and
+# kind, then set text_integrity: recovered-verified and publication_state: public,
+# remove eleventyExcludeFromCollections, and give tags back its section name.
+# Never reconstruct missing lines from memory, style, or model output.
 layout: layouts/item.njk
 title: ??
 summary: ???????????????????????????????
 date: 2025-04-05
 kind: Poetry ? ????
 section: writings
-status: original + 2026 editorial commentary
-tags: [writings]
-lang: zh
+tags: []
+lang: zh-CN
+form: poetry
+authorship: original
+editorial_material: ai-assisted
+text_integrity: corrupt
+publication_state: quarantined
+eleventyExcludeFromCollections: true
 ---
 ## ??
 
