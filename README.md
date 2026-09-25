@@ -1,13 +1,13 @@
 # Personal site
 
-A quiet, Markdown-first portfolio and writings hub for GitHub Pages. The first version intentionally contains only public-safe sample content; substantive material should arrive through a separate editorial pass.
+A quiet, Markdown-first portfolio and notebook for GitHub Pages: projects, research notebooks, writing, study notes, selected downloads, and a catalog of educational works. Live at <https://dongyaoze.github.io/>.
 
 ## Stack
 
 - [Eleventy 3](https://www.11ty.dev/) at build time
 - Nunjucks layouts and Markdown content
-- one hand-written CSS file
-- no client-side framework and no production database
+- one hand-written CSS file, no client-side JavaScript, no analytics
+- a dependency-free release gate (`scripts/check-site.mjs`) that must pass before deployment
 - GitHub Actions deployment to Pages
 
 The generated `_site/` directory is disposable and is not committed.
@@ -27,76 +27,101 @@ Eleventy prints the local preview URL. For a production-equivalent check:
 npm run check
 ```
 
-That command rebuilds the site and verifies required routes, internal links, and a small set of accidental-private-output patterns.
+That command rebuilds the site, runs the unit tests for the gate rules, and then verifies the generated output (see "Release gate" below). Two optional commands need the network:
+
+```bash
+npm run check:links   # every external link in the generated site must answer
+npm run repos:diff    # compare src/_data/repos.json with the live GitHub inventory
+```
 
 ## Information architecture
 
-- `/` — Home
-- `/projects/` — public repositories, tools, project stories
-- `/research/` — selected research narratives and exploratory work
-- `/writings/` — essays, poetry, fiction, longer project narratives
-- `/notes/` — study notes
-- `/downloads/` — intentionally public redistributable artifacts
-- `/about/` — concise public biography and site purpose
+- `/` — home: identity, a short curated list of starting points, the six-section directory
+- `/projects/` — project stories plus a grouped catalog of every public repository
+- `/research/` — research notebooks with separate project-status and conclusion-status labels
+- `/writings/` — essays, poetry, fiction, in the original language
+- `/notes/` — curated entrance to study notes; graph-connected notes are read in Polymath
+- `/downloads/` — rights-cleared artifacts only
+- `/education/` — secondary catalog of books, solution sets, and translations with rights status
+- `/about/` — public biography, contact route, publishing principles
+- `/sitemap.xml`, `/feed.xml` (Atom), `/robots.txt`, `/404.html` (noindex)
+
+Section labels and blurbs live in `src/_data/sections.json`; the homepage starting points in `src/_data/home.json`; the repository catalog in `src/_data/repos.json`.
 
 ## Adding content
 
-Entries live under `src/content/<section>/` and are ordinary Markdown files. Start from this front matter shape:
+Entries live under `src/content/<section>/` as ordinary Markdown files. Their URL is `/<section>/<file-slug>/`, so a published filename must never change. Start from this front matter:
 
 ```yaml
 ---
 layout: layouts/item.njk
 title: Clear public title
-summary: One or two sentences used on index cards and in metadata.
+summary: One or two sentences used on cards, in metadata, and in the feed.
 date: 2026-08-20
 kind: Project story
 section: projects
 status: active
-tags: [projects, featured]
-sample: false
+tags: [projects]
 lang: en
 ---
 ```
 
-### Content fields
+### Common fields
 
 | Field | Purpose |
 | --- | --- |
-| `title` | Public page title. |
-| `summary` | Short standalone description for indexes and metadata. |
-| `date` | Publication date in `YYYY-MM-DD`. |
-| `kind` | Human-readable type such as `Essay`, `Research note`, `Project story`, or `Download`. |
-| `section` | URL/index section: `projects`, `research`, `writings`, `notes`, or `downloads`. |
-| `status` | Optional public status such as `active`, `archived`, or `draft narrative`. Do not encode private workflow state here. |
-| `tags` | Must include the section name; add `featured` when the home page should show the item. |
-| `sample` | `true` only for scaffold/example material. |
-| `lang` | Page language such as `en` or `zh-CN`; the layout applies it to the document. |
+| `title`, `summary`, `date` | Public title, standalone description, publication date (`YYYY-MM-DD`). |
+| `updated` | Optional date of the last substantial revision; shown on the page and used in the feed. |
+| `kind` | Reader-facing type such as `Essay`, `Research notebook`, `Knowledge system`, `Font`. |
+| `section` | `projects`, `research`, `writings`, `notes`, `downloads`, or `education`. Drives the URL and the current-section cue in the navigation. |
+| `status` | Optional short public status such as `active`, `maintained`, `experimental`. Never internal workflow state. |
+| `tags` | Must include the section name. |
+| `lang` | Page language, `en` or `zh-CN`; applied to the document. |
+| `repository`, `live`, `education` | Optional links rendered as chips: canonical repository, live site, catalog record. |
+| `externalUrl` + `externalOnly: true` | An outbound card whose canonical page lives elsewhere (for example a Polymath note). No page is generated here. |
+| `ogType` | Optional; `article` for research and writing entries. |
 
-Optional fields can be added as the editorial model matures, for example `repository`, `externalUrl`, `downloadUrl`, `license`, `version`, or `series`. Prefer stable public URLs. Never mirror a private directory into `src/content` automatically.
+### Research fields
 
-## Editorial ingestion rule
+Research pages keep two axes apart. `project_status` (`exploratory`, `active`, `paused`, `completed`, `archived`) describes the work; `conclusion_status` (`none`, `pending`, `negative`, `mixed`, `tentative-support`, `supported-in-scope`, `externally-validated`) describes only the reported evidence. Also set `entry_type`, `publication_status`, `evidence_availability`, an optional one-sentence `question`, and keep an `updated` date and a change log. Planned candidates must read as planned, not as completed work.
 
-Treat publication as an explicit selection process:
+### Writings provenance fields
 
-1. Copy only material that has been reviewed for public release.
-2. Rewrite local paths, internal codenames, issue references, and private repository links before adding the page.
-3. Put downloadable binaries in a deliberate public release location rather than bulk-copying source folders.
-4. Run `npm run check` and the repository secret scan before each release.
+`authorship` (`original` or `translation`), `editorial_material` (`none`, `human-edited`, `ai-assisted`, `mixed`), `text_integrity` (`verified`, `recovered-verified`, `partial`, `corrupt`, `unverified`), `publication_state` (`public`, `quarantined`, `draft`, `retired`), and `form: poetry` for verse layout. Original text and later commentary must be separate sections on the page.
 
-This repository is a publishing surface, not a backup of personal working directories.
+### Editorial states
+
+`publication_state: quarantined` removes an entry from every collection and suppresses its page while the file stays in the tree with a comment explaining what is needed. The release gate refuses to build a quarantined route and refuses generated text that shows the corruption signature. Two poems are currently quarantined because every non-ASCII character in them was lost before the first commit; they must be restored from the author's original copy, never reconstructed from memory or style.
+
+### Education records
+
+Records in `src/content/education/` use `layouts/education.njk` and flat fields: `educationType` (`book`, `solution-set`, `translation`, `edition`), `upstreamTitle`, `upstreamCreators`, `upstreamEdition`, `role`, `workLang`, `workStatus`, `rightsStatus`, `rightsNote`, `licenseNote`, `artifactStatus` (`none`, `hold`, `cleared`), and `order`. A `downloadUrl` is only allowed with `artifactStatus: cleared`, `licenseScope`, and `rightsEvidence`; the gate enforces this. A public repository is not redistribution permission.
+
+### Repository catalog
+
+`src/_data/repos.json` is a hand-curated snapshot of the public repository inventory: group, one-line purpose, labels, and links to a story or catalog record when one exists. Keep `expectedCount` in step with the number of entries. `npm run repos:diff` reports additions and removals on GitHub so the file can be updated by hand; the gate also fails on any GitHub link that points at a repository missing from the catalog.
+
+## Release gate
+
+`npm run check` fails the build when any of the following holds:
+
+- a file under `src/` or `_site/` is not valid UTF-8, contains U+FFFD, C1 controls, or classic mojibake, or shows the literal-`?` loss signature (`??`, `15?15`, `?word?`, ` ? `, `?)^`);
+- any public text matches a publication-boundary rule: local Windows or POSIX paths, `localhost`, internal task identifiers, private-key markers, or common token shapes;
+- a quarantined entry has been generated, or its title appears anywhere in the output;
+- a page lacks exactly one `<h1>`, a language attribute, a title, or a description;
+- an indexable page lacks exactly one self-referencing canonical URL and a matching `og:url`, or the 404 page claims one;
+- a root-relative link, resource, or fragment does not resolve, or a relative link is used;
+- the sitemap does not equal the set of indexable pages, or `robots.txt` does not advertise it;
+- the feed has duplicate ids or links to a missing page;
+- the repository catalog is inconsistent, or a GitHub link points outside it;
+- an education record breaks the download rule above.
+
+Always write content files as UTF-8. The original corruption came from piping text through a Windows PowerShell session with an ASCII output encoding; the gate exists so that class of loss can never deploy again.
 
 ## GitHub Pages deployment
 
-The included `.github/workflows/deploy-pages.yml` builds `_site/` and deploys it with GitHub's official Pages actions.
-
-For a future `<username>.github.io` repository:
-
-1. Push this repository to the `main` branch of `<username>.github.io`.
-2. In **Settings → Pages**, choose **GitHub Actions** as the source.
-3. Push to `main` or run the workflow manually.
-
-No remote is created by this bootstrap task. Add the remote only when the intended public repository and account are confirmed.
+`.github/workflows/deploy-pages.yml` builds `_site/`, runs the full check, and deploys with GitHub's official Pages actions. Pushing to `main` deploys. The build job has read-only permissions; only the deploy job can write Pages.
 
 ## Design notes
 
-The visual system uses an ink-and-paper palette, serif display type, system sans-serif body text, CJK fallbacks, responsive grids, visible keyboard focus, a skip link, reduced-motion handling, and automatic dark mode. There are no web-font requests or analytics by default.
+Ink-and-paper palette, serif display type, system sans-serif body text with CJK fallbacks, responsive grids, visible keyboard focus, a skip link, reduced-motion handling, automatic dark mode, and a print stylesheet. Light-theme secondary text meets the 4.5:1 contrast threshold on card backgrounds. There are no web-font requests.
