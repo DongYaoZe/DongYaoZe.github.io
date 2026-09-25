@@ -1,34 +1,35 @@
 ---
 layout: layouts/base.njk
 ---
+{%- set pageLang = lang or t.lang -%}
 <article class="article shell">
   <header class="article-header">
-    <p class="eyebrow"><a href="/education/">Education</a> · {{ educationType | labelize }}</p>
+    <p class="eyebrow"><a href="{{ localePrefix }}/education/">{{ t.edu.eyebrow }}</a> · {{ educationType | tv(t) }}</p>
     <h1>{{ title }}</h1>
     {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
     <p class="article-links">
-      {% if repository %}<a class="chip" href="{{ repository }}">Repository ↗</a>{% endif %}
-      {% if project %}<a class="chip" href="{{ project }}">Project story</a>{% endif %}
-      {% if artifactStatus == "cleared" and downloadUrl %}<a class="chip chip-primary" href="{{ downloadUrl }}">Download</a>{% endif %}
+      {% if repository %}<a class="chip" href="{{ repository }}">{{ t.labels.repository }}</a>{% endif %}
+      {% if project %}<a class="chip" href="{{ project }}">{{ t.labels.projectStory }}</a>{% endif %}
+      {% if artifactStatus == "cleared" and downloadUrl %}<a class="chip chip-primary" href="{{ downloadUrl }}">{{ t.labels.download }}</a>{% endif %}
     </p>
   </header>
 
-  <dl class="meta-table" aria-label="Catalog record">
-    <div><dt>Type</dt><dd>{{ educationType | labelize }}</dd></div>
-    <div><dt>Upstream work</dt><dd><span lang="{{ upstreamLang or 'zh-CN' }}">{{ upstreamTitle }}</span>{% if upstreamCreators %} — {{ upstreamCreators }}{% endif %}{% if upstreamEdition %} ({{ upstreamEdition }}){% endif %}</dd></div>
-    <div><dt>Role</dt><dd>{{ role }}</dd></div>
-    <div><dt>Language</dt><dd>{{ workLang }}</dd></div>
-    <div><dt>Work status</dt><dd>{{ workStatus }}</dd></div>
-    <div><dt>Rights status</dt><dd><span class="badge badge-hold">{{ rightsStatus | labelize }}</span> {{ rightsNote }}</dd></div>
-    <div><dt>License</dt><dd>{{ licenseNote }}</dd></div>
-    <div><dt>Download here</dt><dd>{% if artifactStatus == "cleared" %}Yes; the exact cleared artifact is linked above.{% elif artifactStatus == "hold" %}No. Artifact publication is on hold while source, figure, adaptation, and license boundaries are reviewed. This record is informational; the site does not redistribute the package.{% else %}None planned.{% endif %}</dd></div>
-    <div><dt>Catalogued</dt><dd><time datetime="{{ date | isoDate }}">{{ date | readableDate }}</time></dd></div>
+  <dl class="meta-table">
+    <div><dt>{{ t.edu.type }}</dt><dd>{{ educationType | tv(t) }}</dd></div>
+    <div><dt>{{ t.edu.upstream }}</dt><dd><span lang="{{ upstreamLang or 'zh-CN' }}">{{ upstreamTitle }}</span>{% if upstreamCreators %} — {{ upstreamCreators }}{% endif %}{% if upstreamEdition %}（{{ upstreamEdition }}）{% endif %}</dd></div>
+    <div><dt>{{ t.edu.role }}</dt><dd>{{ role }}</dd></div>
+    <div><dt>{{ t.edu.language }}</dt><dd>{{ workLang }}</dd></div>
+    <div><dt>{{ t.edu.workStatus }}</dt><dd>{{ workStatus }}</dd></div>
+    <div><dt>{{ t.edu.rights }}</dt><dd><span class="badge badge-hold">{{ rightsStatus | tv(t) }}</span> {{ rightsNote }}</dd></div>
+    <div><dt>{{ t.edu.license }}</dt><dd>{{ licenseNote }}</dd></div>
+    <div><dt>{{ t.edu.downloadHere }}</dt><dd>{% if artifactStatus == "cleared" %}{{ t.edu.cleared }}{% elif artifactStatus == "hold" %}{{ t.edu.hold }}{% else %}{{ t.edu.noneplanned }}{% endif %}</dd></div>
+    <div><dt>{{ t.edu.catalogued }}</dt><dd><time datetime="{{ date | isoDate }}">{{ date | readableDate(pageLang) }}</time></dd></div>
   </dl>
 
   <div class="prose">
     {{ content | safe }}
   </div>
   <footer class="article-footer">
-    <a href="/education/">← Back to Education</a>
+    <a href="{{ localePrefix }}/education/">{{ t.edu.back }}</a>
   </footer>
 </article>

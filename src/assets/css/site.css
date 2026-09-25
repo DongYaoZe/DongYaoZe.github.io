@@ -260,3 +260,16 @@ h3 { margin: 0; font-size: 1.45rem; }
   a { text-decoration: none; }
   .card, .directory a { break-inside: avoid; }
 }
+
+/* Language switch and Chinese typography ---------------------------------- */
+.lang-switch { padding: 0.15rem 0.65rem; border: 1px solid var(--line); border-radius: 999px; color: var(--muted); }
+.site-nav a.lang-switch { border-bottom: 1px solid var(--line); }
+.site-nav a.lang-switch:hover { color: var(--ink); border-color: var(--accent); }
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3, :lang(zh) .directory-title { letter-spacing: 0; line-height: 1.22; }
+:lang(zh) .hero-copy h1 { max-width: 13em; font-size: clamp(2.1rem, 4.6vw, 4rem); }
+:lang(zh) .article-header h1 { font-size: clamp(1.9rem, 4.4vw, 3.5rem); }
+:lang(zh) .card h2, :lang(zh) .card h3 { line-height: 1.32; }
+:lang(zh) .lede { line-height: 1.7; }
+:lang(zh) .prose { font-size: 1.08rem; line-height: 1.95; }
+:lang(zh) .eyebrow, :lang(zh) .card-kind, :lang(zh) .badge, :lang(zh) .article-meta dt, :lang(zh) .meta-table dt, :lang(zh) .site-map li > span { letter-spacing: 0.1em; }
+:lang(zh) .repo-line { line-height: 1.7; }

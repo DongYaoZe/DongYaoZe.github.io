@@ -68,3 +68,14 @@ test("CJK detection", () => {
   assert.ok(hasCjk("线性代数"));
   assert.ok(!hasCjk("linear algebra"));
 });
+
+test("content permalinks follow the locale convention", async () => {
+  const { createRequire } = await import("node:module");
+  const { eleventyComputed } = createRequire(import.meta.url)("../src/content/content.11tydata.js");
+  const permalink = eleventyComputed.permalink;
+  assert.equal(permalink({ section: "projects", page: { fileSlug: "gomoku-lab" } }), "/projects/gomoku-lab/");
+  assert.equal(permalink({ section: "projects", page: { fileSlug: "gomoku-lab.zh" } }), "/zh/projects/gomoku-lab/");
+  assert.equal(permalink({ section: "writings", locale: "zh", page: { fileSlug: "poem" } }), "/zh/writings/poem/");
+  assert.equal(permalink({ section: "writings", publication_state: "quarantined", page: { fileSlug: "poem" } }), false);
+  assert.equal(permalink({ section: "notes", externalOnly: true, page: { fileSlug: "card.zh" } }), false);
+});

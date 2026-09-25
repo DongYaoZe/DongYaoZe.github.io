@@ -1,18 +1,23 @@
 ---
-permalink: /feed.xml
+pagination:
+  data: locales
+  size: 1
+  alias: loc
+  addAllPagesToCollections: true
+permalink: "{{ loc.prefix }}/feed.xml"
 eleventyExcludeFromCollections: true
 sitemap: false
 ---
 <?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom">
-  <title>{{ site.title }}</title>
-  <subtitle>{{ site.description }}</subtitle>
-  <link href="{{ site.url }}/feed.xml" rel="self"/>
-  <link href="{{ site.url }}/"/>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="{{ loc.lang }}">
+  <title>{{ site.title }}{% if loc.code == "zh" %} · 中文{% endif %}</title>
+  <subtitle>{{ t.siteDescription }}</subtitle>
+  <link href="{{ site.url }}{{ loc.prefix }}/feed.xml" rel="self"/>
+  <link href="{{ site.url }}{{ loc.prefix }}/"/>
   <updated>{{ buildDate }}</updated>
-  <id>{{ site.url }}/</id>
+  <id>{{ site.url }}{{ loc.prefix }}/</id>
   <author><name>{{ site.title }}</name></author>
-  {%- for item in collections.entries %}
+  {%- for item in collections.entries | inLocale(loc.code) %}
   <entry>
     <title>{{ item.data.title }}</title>
     <link href="{{ site.url }}{{ item.url }}"/>

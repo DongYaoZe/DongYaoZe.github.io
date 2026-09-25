@@ -44,9 +44,18 @@ npm run repos:diff    # compare src/_data/repos.json with the live GitHub invent
 - `/downloads/` — rights-cleared artifacts only
 - `/education/` — secondary catalog of books, solution sets, and translations with rights status
 - `/about/` — public biography, contact route, publishing principles
-- `/sitemap.xml`, `/feed.xml` (Atom), `/robots.txt`, `/404.html` (noindex)
+- `/sitemap.xml`, `/feed.xml` and `/zh/feed.xml` (Atom), `/robots.txt`, `/404.html` (noindex)
+- `/zh/…` — the Chinese edition of every page above
 
 Section labels and blurbs live in `src/_data/sections.json`; the homepage starting points in `src/_data/home.json`; the repository catalog in `src/_data/repos.json`.
+
+## Chinese edition (中文版)
+
+Every page exists in two editions: English at the root and Simplified Chinese under `/zh/`. English URLs never change. Index pages are single templates paginated over `src/_data/locales.json`, so one file produces both `/projects/` and `/zh/projects/`; their copy and every interface string live in `src/_data/i18n.js`. Each page links its counterpart with `hreflang` and a header switch, and each edition has its own Atom feed (`/feed.xml`, `/zh/feed.xml`).
+
+A content entry gets a Chinese edition by adding a twin file with the same slug and a `.zh.md` suffix (for example `gomoku-lab.md` and `gomoku-lab.zh.md`), with `lang: zh-CN` and Chinese front matter. A file may also declare `locale: zh` to belong to the Chinese edition alone. When a twin is missing, catalog links fall back to the English page and the Chinese index simply omits the entry. Chinese one-liners for the repository catalog are the `oneLinerZh` and `labelZh` fields in `src/_data/repos.json`; section labels are in `src/_data/sections.json`; homepage picks carry `whyZh` in `src/_data/home.json`.
+
+The release gate requires every Chinese route to declare `lang="zh-CN"` and contain CJK text, every indexable page to carry a self-referencing `hreflang` plus `x-default`, and both feeds to resolve.
 
 ## Adding content
 
@@ -108,7 +117,8 @@ Records in `src/content/education/` use `layouts/education.njk` and flat fields:
 - a file under `src/` or `_site/` is not valid UTF-8, contains U+FFFD, C1 controls, or classic mojibake, or shows the literal-`?` loss signature (`??`, `15?15`, `?word?`, ` ? `, `?)^`);
 - any public text matches a publication-boundary rule: local Windows or POSIX paths, `localhost`, internal task identifiers, private-key markers, or common token shapes;
 - a quarantined entry has been generated, or its title appears anywhere in the output;
-- a page lacks exactly one `<h1>`, a language attribute, a title, or a description;
+- a page lacks exactly one `<h1>`, a language attribute, a title, or a description, or a Chinese route is not `lang="zh-CN"` with CJK text;
+- an indexable page lacks a self-referencing `hreflang` link with an `x-default`, or an `hreflang` target is missing;
 - an indexable page lacks exactly one self-referencing canonical URL and a matching `og:url`, or the 404 page claims one;
 - a root-relative link, resource, or fragment does not resolve, or a relative link is used;
 - the sitemap does not equal the set of indexable pages, or `robots.txt` does not advertise it;

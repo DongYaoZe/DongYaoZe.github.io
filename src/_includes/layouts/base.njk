@@ -1,8 +1,14 @@
-{%- set metaTitle = (title + " · " + site.title) if title else site.title -%}
-{%- set metaDescription = summary or description or site.description -%}
+{%- set zh = localeCode == "zh" -%}
+{%- set copy = t.pages[pageKey] if pageKey else {} -%}
+{%- set pageTitle = title or copy.title -%}
+{%- set metaTitle = (pageTitle + " · " + site.title) if pageTitle else site.title -%}
+{%- set metaDescription = summary or description or copy.description or t.siteDescription -%}
 {%- set canonicalUrl = site.url + page.url -%}
+{%- set alternates = collections.all | translations(page.url) -%}
+{%- set other = "en" if zh else "zh" -%}
+{%- set otherUrl = alternates[other] or ("/" if other == "en" else "/zh/") -%}
 <!doctype html>
-<html lang="{{ lang or site.lang }}">
+<html lang="{{ lang or t.lang }}">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -11,33 +17,42 @@
     <meta name="theme-color" content="#111416" media="(prefers-color-scheme: dark)">
     <title>{{ metaTitle }}</title>
     <meta name="description" content="{{ metaDescription }}">
-    {% if noindex %}<meta name="robots" content="noindex,follow">{% else %}<link rel="canonical" href="{{ canonicalUrl }}">{% endif %}
+    {% if noindex %}<meta name="robots" content="noindex,follow">{% else %}<link rel="canonical" href="{{ canonicalUrl }}">
+    {%- for code, url in alternates %}
+    <link rel="alternate" hreflang="{{ 'zh-CN' if code == 'zh' else 'en' }}" href="{{ site.url }}{{ url }}">
+    {%- endfor %}
+    {%- if alternates.en %}
+    <link rel="alternate" hreflang="x-default" href="{{ site.url }}{{ alternates.en }}">
+    {%- endif %}{% endif %}
     <meta property="og:title" content="{{ metaTitle }}">
     <meta property="og:description" content="{{ metaDescription }}">
     <meta property="og:type" content="{{ ogType or 'website' }}">
     <meta property="og:site_name" content="{{ site.title }}">
+    <meta property="og:locale" content="{{ 'zh_CN' if zh else 'en_US' }}">
     {% if not noindex %}<meta property="og:url" content="{{ canonicalUrl }}">{% endif %}
     <meta name="twitter:card" content="summary">
     <meta name="twitter:title" content="{{ metaTitle }}">
     <meta name="twitter:description" content="{{ metaDescription }}">
     <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-    <link rel="alternate" type="application/atom+xml" title="{{ site.title }} — new entries" href="/feed.xml">
+    <link rel="alternate" type="application/atom+xml" title="{{ site.title }} — {{ t.feedTitle }}" href="{{ localePrefix }}/feed.xml">
     <link rel="stylesheet" href="/assets/css/site.css">
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="skip-link" href="#main">{{ t.skip }}</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="wordmark" href="/" aria-label="{{ site.title }} home">
+        <a class="wordmark" href="{{ localePrefix }}/" aria-label="{{ site.title }}">
           <span class="wordmark-mark" aria-hidden="true">∴</span>
           <span>{{ site.title }}</span>
         </a>
-        <nav class="site-nav" aria-label="Primary">
+        <nav class="site-nav" aria-label="{{ 'Primary' if not zh else '主导航' }}">
           {% for item in site.nav -%}
-            {%- set isExact = page.url == item.url -%}
+            {%- set itemUrl = localePrefix + item.url -%}
+            {%- set isExact = page.url == itemUrl -%}
             {%- set isSection = (not isExact) and section and (item.key == section) -%}
-            <a href="{{ item.url }}"{% if isExact %} aria-current="page"{% elif isSection %} aria-current="true"{% endif %}>{{ item.label }}</a>
-          {% endfor %}
+            <a href="{{ itemUrl }}"{% if isExact %} aria-current="page"{% elif isSection %} aria-current="true"{% endif %}>{{ t.nav[item.key] }}</a>
+          {% endfor -%}
+          <a class="lang-switch" href="{{ otherUrl }}" lang="{{ t.switch.lang }}" hreflang="{{ t.switch.lang }}">{{ t.switch.label }}</a>
         </nav>
       </div>
     </header>
@@ -48,12 +63,12 @@
 
     <footer class="site-footer">
       <div class="shell footer-inner">
-        <p>© {{ buildYear }} {{ site.title }}. Plain static HTML, one stylesheet, no scripts, no tracking.</p>
-        <nav class="footer-links" aria-label="Elsewhere">
-          <a href="{{ site.github }}">GitHub</a>
-          <a href="{{ site.sourceRepo }}">Site source</a>
-          <a href="/feed.xml">Feed</a>
-          <a href="/about/">About this site</a>
+        <p>© {{ buildYear }} {{ site.title }}. {{ t.footer.built }}</p>
+        <nav class="footer-links" aria-label="{{ t.footer.elsewhere }}">
+          <a href="{{ site.github }}">{{ t.footer.github }}</a>
+          <a href="{{ site.sourceRepo }}">{{ t.footer.source }}</a>
+          <a href="{{ localePrefix }}/feed.xml">{{ t.footer.feed }}</a>
+          <a href="{{ localePrefix }}/about/">{{ t.footer.about }}</a>
         </nav>
       </div>
     </footer>

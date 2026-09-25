@@ -1,28 +1,31 @@
 ---
 layout: layouts/base.njk
-title: Home
-description: Dong YaoZe's public notebook — mathematics, research notebooks, software projects, study notes, writing, and selected downloads, organized for a few clear starting points or the full archive.
-permalink: /
+pagination:
+  data: locales
+  size: 1
+  alias: loc
+  addAllPagesToCollections: true
+permalink: "{{ loc.prefix }}/"
+pageKey: home
 ---
+{%- set zh = localeCode == "zh" -%}
+{%- set copy = t.pages.home -%}
 <section class="hero shell">
   <div class="hero-copy">
-    <p class="eyebrow">Dong YaoZe · research · engineering · open learning</p>
-    <h1>I research difficult questions, build useful tools, and turn what I learn into durable public notes.</h1>
-    <p class="lede">Mathematics, research notebooks, software projects, study notes, writing, and selected downloads — organized so you can start with a few representative pieces or explore the full archive.</p>
+    <p class="eyebrow">{{ copy.eyebrow }}</p>
+    <h1>{{ copy.h1 }}</h1>
+    <p class="lede">{{ copy.lede }}</p>
     <div class="hero-actions">
-      <a class="button" href="#starting-points">Start with selected work</a>
-      <a class="text-link" href="#sections">Browse all sections →</a>
+      <a class="button" href="#starting-points">{{ copy.primary }}</a>
+      <a class="text-link" href="#sections">{{ copy.secondary }}</a>
     </div>
   </div>
   <aside class="site-map" aria-labelledby="site-map-title">
-    <p class="eyebrow" id="site-map-title">On this site</p>
+    <p class="eyebrow" id="site-map-title">{{ copy.mapTitle }}</p>
     <ol>
-      <li><span>Build</span><a href="/projects/">Projects</a></li>
-      <li><span>Investigate</span><a href="/research/">Research</a></li>
-      <li><span>Write</span><a href="/writings/">Writings</a></li>
-      <li><span>Learn</span><a href="/notes/">Study Notes</a></li>
-      <li><span>Share</span><a href="/downloads/">Downloads</a></li>
-      <li><span>Context</span><a href="/about/">About</a></li>
+      {% for row in copy.map %}
+      <li><span>{{ row.verb }}</span><a href="{{ localePrefix }}{{ sections[row.key].url }}">{{ t.nav[row.key] }}</a></li>
+      {% endfor %}
     </ol>
   </aside>
   <span class="hero-mark" aria-hidden="true">∴</span>
@@ -31,61 +34,55 @@ permalink: /
 <section class="shell section-block" id="starting-points" aria-labelledby="starting-points-title">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">Selected</p>
-      <h2 id="starting-points-title">Starting points</h2>
+      <p class="eyebrow">{{ copy.selectedEyebrow }}</p>
+      <h2 id="starting-points-title">{{ copy.selectedTitle }}</h2>
     </div>
-    <p>A small, hand-picked set that spans the different kinds of work here. Representative rather than newest, and deliberately kept short.</p>
+    <p>{{ copy.selectedBlurb }}</p>
   </div>
   <div class="card-grid">
     {% for pick in home.startingPoints %}
-      {% set item = collections.all | byUrl(pick.url) %}
+      {% set item = (collections.all | byUrl(localePrefix + pick.url)) or (collections.all | byUrl(pick.url)) %}
       {% if item %}
       <article class="card">
-        <p class="card-kind"><span>{{ sections[item.data.section].label }}</span>{% if item.data.kind %}<span>{{ item.data.kind }}</span>{% endif %}</p>
+        <p class="card-kind"><span>{{ sections[item.data.section][localeCode].label }}</span>{% if item.data.kind %}<span>{{ item.data.kind }}</span>{% endif %}</p>
         <h3><a href="{{ item.url }}">{{ item.data.title }}</a></h3>
-        <p>{{ pick.why or item.data.summary }}</p>
+        <p>{{ (pick.whyZh if zh and pick.whyZh else pick.why) or item.data.summary }}</p>
       </article>
       {% endif %}
     {% endfor %}
   </div>
-  <p class="section-note">These are starting points, not the full archive.</p>
+  <p class="section-note">{{ copy.selectedNote }}</p>
 </section>
 
 <section class="shell section-block" id="sections" aria-labelledby="sections-title">
   <div class="section-heading">
     <div>
-      <p class="eyebrow">Browse the archive</p>
-      <h2 id="sections-title">Choose a section</h2>
+      <p class="eyebrow">{{ copy.browseEyebrow }}</p>
+      <h2 id="sections-title">{{ copy.browseTitle }}</h2>
     </div>
-    <p>Six permanent sections hold everything that is public. Each index is complete for its kind of work.</p>
+    <p>{{ copy.browseBlurb }}</p>
   </div>
   <ol class="directory">
     {% for item in site.nav %}
       {% set s = sections[item.key] %}
       <li>
-        <a href="{{ s.url }}">
+        <a href="{{ localePrefix }}{{ s.url }}">
           <span class="directory-index" aria-hidden="true">{{ "0" + loop.index }}</span>
-          <span class="directory-title">{{ s.label }}</span>
-          <span class="directory-promise">{{ s.promise }}</span>
-          <span class="directory-cta">Open index →</span>
+          <span class="directory-title">{{ s[localeCode].label }}</span>
+          <span class="directory-promise">{{ s[localeCode].promise }}</span>
+          <span class="directory-cta">{{ copy.openIndex }}</span>
         </a>
       </li>
     {% endfor %}
   </ol>
-  <p class="section-note">Also: <a href="/education/">Education</a>, a secondary catalog of books, solution sets, and translations, each with its rights status stated plainly.</p>
+  <p class="section-note">{{ copy.alsoEducation | safe }}</p>
 </section>
 
-<section class="shell section-block principles-strip" aria-label="How the work is published">
+<section class="shell section-block principles-strip" aria-label="{{ copy.principlesLabel }}">
+  {% for p in copy.principles %}
   <div>
-    <p class="eyebrow">Build with context</p>
-    <p>Projects explain what problem they solve, where their boundary is, and where the code lives. GitHub holds the current state; this site holds the story.</p>
+    <p class="eyebrow">{{ p.title }}</p>
+    <p>{{ p.text }}</p>
   </div>
-  <div>
-    <p class="eyebrow">Research with a trail</p>
-    <p>Questions, evidence, revisions, negative results, and open uncertainty stay visible. Project status and scientific conclusion are kept apart.</p>
-  </div>
-  <div>
-    <p class="eyebrow">Publish deliberately</p>
-    <p>Public pages and downloads are selected on purpose, not mirrored from working folders. Rights-sensitive material stays out until it is cleared.</p>
-  </div>
+  {% endfor %}
 </section>

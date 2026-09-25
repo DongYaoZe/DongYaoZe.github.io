@@ -1,0 +1,4 @@
+[
+  { "code": "en", "lang": "en", "prefix": "", "label": "English" },
+  { "code": "zh", "lang": "zh-CN", "prefix": "/zh", "label": "中文" }
+]

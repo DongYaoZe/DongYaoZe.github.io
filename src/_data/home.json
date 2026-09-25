@@ -1,9 +1,29 @@
 {
   "startingPoints": [
-    { "url": "/projects/polymath/", "why": "A deployed learning graph that is becoming the public reading layer for course notes and blog posts, with a deliberate public/private data boundary." },
-    { "url": "/projects/translate-ladw/", "why": "A maintained Chinese translation of an open linear-algebra textbook, re-aligned against the author's 2026 edition." },
-    { "url": "/research/beyond-slater/", "why": "A research notebook that re-frames an early effective-nuclear-charge project as a falsifiable model search. No new rule is claimed yet." },
-    { "url": "/projects/texpage-bridge/", "why": "A broker that lets editing agents compile LaTeX in the cloud without ever holding browser sessions, Git credentials, or signed URLs." },
-    { "url": "/projects/visual-chem/", "why": "Twelve bilingual, scroll-driven chemistry stories in which the diagrams, animations, and equations are one computed state." }
+    {
+      "url": "/projects/polymath/",
+      "why": "A deployed learning graph that is becoming the public reading layer for course notes and blog posts, with a deliberate public/private data boundary.",
+      "whyZh": "一个已部署的学习图谱，正在成为课程笔记与博客的公开阅读层，并有一条明确的公开/私有数据边界。"
+    },
+    {
+      "url": "/projects/translate-ladw/",
+      "why": "A maintained Chinese translation of an open linear-algebra textbook, re-aligned against the author's 2026 edition.",
+      "whyZh": "一部开放线性代数教材的持续维护中文译本，已对照作者 2026 年版重新校订。"
+    },
+    {
+      "url": "/research/beyond-slater/",
+      "why": "A research notebook that re-frames an early effective-nuclear-charge project as a falsifiable model search. No new rule is claimed yet.",
+      "whyZh": "一份研究笔记，把早期的有效核电荷项目重构为可证伪的模型搜索。目前尚未声称任何新规则。"
+    },
+    {
+      "url": "/projects/texpage-bridge/",
+      "why": "A broker that lets editing agents compile LaTeX in the cloud without ever holding browser sessions, Git credentials, or signed URLs.",
+      "whyZh": "一个代理，让编辑智能体在云端编译 LaTeX，而从不持有浏览器会话、Git 凭据或签名 URL。"
+    },
+    {
+      "url": "/projects/visual-chem/",
+      "why": "Twelve bilingual, scroll-driven chemistry stories in which the diagrams, animations, and equations are one computed state.",
+      "whyZh": "十二篇中英双语、滚动驱动的化学故事，图表、动画与方程式是同一个计算状态。"
+    }
   ]
 }

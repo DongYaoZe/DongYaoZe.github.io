@@ -21,7 +21,28 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("year", (value) => toDate(value).getUTCFullYear());
 
   // Human label from a machine token: "tentative-support" -> "tentative support".
-  eleventyConfig.addFilter("labelize", (value) => String(value ?? "").replace(/[-_]+/g, " "));
+  const labelize = (value) => String(value ?? "").replace(/[-_]+/g, " ");
+  eleventyConfig.addFilter("labelize", labelize);
+
+  // Translate a machine token through the current locale's value table, else labelize it.
+  eleventyConfig.addFilter("tv", (value, t) => (t && t.values && t.values[value]) || labelize(value));
+
+  // Locale helpers. English lives at the root; the Chinese edition lives under /zh/.
+  const stripLocale = (url) => String(url || "").replace(/^\/zh(?=\/)/, "");
+  eleventyConfig.addFilter("inLocale", (items, code) => (items || []).filter((item) => (item.data?.localeCode || "en") === code));
+  eleventyConfig.addFilter("translations", (items, url) => {
+    const key = stripLocale(url);
+    const out = {};
+    for (const item of items || []) {
+      if (item.url && stripLocale(item.url) === key) out[item.url.startsWith("/zh/") ? "zh" : "en"] = item.url;
+    }
+    return out;
+  });
+  eleventyConfig.addFilter("localeUrl", (url, prefix, items) => {
+    if (!url || !prefix) return url;
+    const candidate = prefix + url;
+    return (items || []).some((item) => item.url === candidate) ? candidate : url;
+  });
 
   // Find one collection item by its public URL (used for the curated homepage list).
   eleventyConfig.addFilter("byUrl", (items, url) => (items || []).find((item) => item.url === url));

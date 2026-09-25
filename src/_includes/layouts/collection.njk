@@ -2,10 +2,12 @@
 layout: layouts/base.njk
 ---
 {%- set meta = sections[section] -%}
+{%- set copy = t.pages[pageKey] if pageKey else {} -%}
+{%- set pageLang = lang or t.lang -%}
 <section class="page-hero shell">
-  <p class="eyebrow">{{ eyebrow or meta.eyebrow }}</p>
-  <h1>{{ title }}</h1>
-  <p class="lede">{{ description }}</p>
+  <p class="eyebrow">{{ eyebrow or copy.eyebrow or meta[localeCode].eyebrow }}</p>
+  <h1>{{ title or copy.title }}</h1>
+  <p class="lede">{{ description or copy.description }}</p>
 </section>
 
 {% if content | trim %}
@@ -14,24 +16,24 @@ layout: layouts/base.njk
 </section>
 {% endif %}
 
-<section class="shell collection-grid" aria-label="{{ title }} entries">
-  {% set entries = collections[collectionName] | reverse %}
+<section class="shell collection-grid" aria-label="{{ title or copy.title }}">
+  {% set entries = collections[collectionName] | inLocale(localeCode) | reverse %}
   {% if entries.length %}
     {% for item in entries %}
       <article class="card">
         <p class="card-kind">
           {% if item.data.kind %}<span>{{ item.data.kind }}</span>{% endif %}
-          {% if item.date %}<time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate(item.data.lang or site.lang) }}</time>{% endif %}
-          {% if item.data.externalOnly %}<span>reads elsewhere</span>{% endif %}
+          {% if item.date %}<time datetime="{{ item.date | isoDate }}">{{ item.date | readableDate(item.data.lang or pageLang) }}</time>{% endif %}
+          {% if item.data.externalOnly %}<span>{{ t.labels.readsElsewhere }}</span>{% endif %}
         </p>
-        <h2{% if item.data.lang and item.data.lang != site.lang %} lang="{{ item.data.lang }}"{% endif %}><a href="{{ item.data.externalUrl or item.url }}">{{ item.data.title }}{% if item.data.externalOnly %} ↗{% endif %}</a></h2>
+        <h2{% if item.data.lang and item.data.lang != pageLang %} lang="{{ item.data.lang }}"{% endif %}><a href="{{ item.data.externalUrl or item.url }}">{{ item.data.title }}{% if item.data.externalOnly %} ↗{% endif %}</a></h2>
         <p>{{ item.data.summary }}</p>
         {% if item.data.status %}<p class="status">{{ item.data.status }}</p>{% endif %}
       </article>
     {% endfor %}
   {% else %}
     <div class="empty-state">
-      <p>{{ emptyText or "Nothing is public here yet. This section is ready for Markdown files when the material arrives." }}</p>
+      <p>{{ emptyText or copy.emptyText or t.labels.empty }}</p>
     </div>
   {% endif %}
 </section>

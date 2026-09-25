@@ -1,28 +1,33 @@
 ---
 layout: layouts/base.njk
-title: Education
-description: Books, solution sets, and translations catalogued with their upstream work, the author's role, and a plain-language rights status. A secondary collection; nothing here is redistributed without clearance.
+pagination:
+  data: locales
+  size: 1
+  alias: loc
+  addAllPagesToCollections: true
+permalink: "{{ loc.prefix }}/education/"
+pageKey: education
 section: education
-permalink: /education/
 ---
+{%- set copy = t.pages.education -%}
 <section class="page-hero shell">
-  <p class="eyebrow">Books, solutions & translations</p>
-  <h1>Education</h1>
-  <p class="lede">A secondary catalog of educational works: what each one is, which textbook it belongs to, what role I played, and what its rights status allows. Project stories stay in <a href="/projects/">Projects</a>; course notes stay in <a href="/notes/">Study Notes</a>.</p>
-  <div class="notice"><p>Public repositories are linked, not mirrored. A record here does not imply that the compiled book may be redistributed; a download appears only when every component of the exact file has a documented rights basis.</p></div>
+  <p class="eyebrow">{{ copy.eyebrow }}</p>
+  <h1>{{ copy.title }}</h1>
+  <p class="lede">{{ copy.lede | safe }}</p>
+  <div class="notice"><p>{{ copy.notice }}</p></div>
 </section>
 
-<section class="shell collection-grid" aria-label="Education records">
-  {% for item in collections.education | sortBy("order") %}
+<section class="shell collection-grid" aria-label="{{ copy.title }}">
+  {% for item in collections.education | inLocale(localeCode) | sortBy("order") %}
     <article class="card">
-      <p class="card-kind"><span>{{ item.data.educationType | labelize }}</span><span>{{ item.data.workLang }}</span></p>
+      <p class="card-kind"><span>{{ item.data.educationType | tv(t) }}</span><span>{{ item.data.workLang }}</span></p>
       <h2><a href="{{ item.url }}">{{ item.data.title }}</a></h2>
       <p>{{ item.data.summary }}</p>
-      <p class="badges"><span class="badge badge-hold">{{ item.data.rightsStatus | labelize }}</span><span class="badge">{% if item.data.artifactStatus == "cleared" %}download available{% else %}no download{% endif %}</span></p>
+      <p class="badges"><span class="badge badge-hold">{{ item.data.rightsStatus | tv(t) }}</span><span class="badge">{% if item.data.artifactStatus == "cleared" %}{{ t.labels.downloadAvailable }}{% else %}{{ t.labels.noDownload }}{% endif %}</span></p>
     </article>
   {% endfor %}
 </section>
 
 <section class="shell section-block">
-  <p class="section-note">Two further solution projects, for Liang Kunmiao's <em>Mechanics</em> and for Xie Huimin's <em>Mathematical Analysis Problem-Session Lectures</em>, are public on GitHub and listed in the <a href="/projects/#catalog-title">repository catalog</a>. They are not catalogued here until their use of scanned source pages and original figures has been reviewed.</p>
+  <p class="section-note">{{ copy.note | safe }}</p>
 </section>

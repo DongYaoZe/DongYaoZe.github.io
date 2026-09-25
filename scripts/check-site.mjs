@@ -38,10 +38,14 @@ for (const file of walk(srcRoot).filter(isText)) {
     continue;
   }
   const fm = name.endsWith(".md") ? parseFrontMatter(text) : {};
-  if (fm.publication_state === "quarantined") {
+  const isCode = /\.(?:m?js|cjs)$/.test(name); // ternaries use " ? "; code is scanned for leaks only
+  if (isCode) {
+    // fall through to the leak scan below
+  } else if (fm.publication_state === "quarantined") {
     const section = fm.section || name.split("/").at(-2);
-    const slug = path.basename(name, ".md");
-    quarantined.push({ name, route: `/${section}/${slug}/`, title: fm.title });
+    const zh = name.endsWith(".zh.md") || fm.locale === "zh";
+    const slug = path.basename(name, ".md").replace(/\.zh$/, "");
+    quarantined.push({ name, route: `${zh ? "/zh" : ""}/${section}/${slug}/`, title: fm.title });
   } else {
     for (const hit of findRuleMatches(text, integrityRules)) fail(`src/${name}:${hit.line} content-integrity rule "${hit.id}" (${JSON.stringify(hit.sample)})`);
   }
@@ -67,7 +71,9 @@ if (!fs.existsSync(outRoot)) {
       fail(`_site/${name} is not valid UTF-8`);
       continue;
     }
-    for (const hit of findRuleMatches(text, integrityRules)) fail(`_site/${name}:${hit.line} content-integrity rule "${hit.id}" (${JSON.stringify(hit.sample)})`);
+    if (!/\.(?:m?js|cjs)$/.test(name)) {
+      for (const hit of findRuleMatches(text, integrityRules)) fail(`_site/${name}:${hit.line} content-integrity rule "${hit.id}" (${JSON.stringify(hit.sample)})`);
+    }
     for (const hit of findRuleMatches(text, leakRules)) fail(`_site/${name}:${hit.line} publication-boundary rule "${hit.id}"`);
     if (file.endsWith(".html")) {
       const noindex = /<meta name="robots" content="noindex/.test(text);
@@ -86,8 +92,9 @@ if (!fs.existsSync(outRoot)) {
   // Required routes.
   for (const route of ["/", "/projects/", "/research/", "/writings/", "/notes/", "/downloads/", "/education/", "/about/", "/404.html"]) {
     if (!pages.has(route)) fail(`missing required page: ${route}`);
+    if (route !== "/404.html" && !pages.has("/zh" + route)) fail(`missing required Chinese page: /zh${route}`);
   }
-  for (const file of ["sitemap.xml", "feed.xml", "robots.txt", "assets/css/site.css", "assets/favicon.svg"]) {
+  for (const file of ["sitemap.xml", "feed.xml", "zh/feed.xml", "robots.txt", "assets/css/site.css", "assets/favicon.svg"]) {
     if (!fs.existsSync(path.join(outRoot, file))) fail(`missing required file: ${file}`);
   }
 
@@ -116,6 +123,16 @@ if (!fs.existsSync(outRoot)) {
     }
     const lang = html.match(/<html lang="([^"]+)"/)?.[1] || "";
     if (lang.toLowerCase().startsWith("zh") && !hasCjk(html)) fail(`${route} is lang=${lang} but contains no CJK text`);
+    if (route.startsWith("/zh/") && lang !== "zh-CN") fail(`${route} is in the Chinese edition but has lang=${lang}`);
+    if (page.indexable) {
+      const hreflangs = [...html.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)].map((m) => ({ lang: m[1], href: m[2] }));
+      if (!hreflangs.some((h) => h.href === site.url + route)) fail(`${route} lacks a self-referencing hreflang link`);
+      for (const h of hreflangs) {
+        const target = h.href.startsWith(site.url + "/") ? h.href.slice(site.url.length) : null;
+        if (!target || !pages.has(target)) fail(`${route} hreflang=${h.lang} points at a missing page: ${h.href}`);
+      }
+      if (hreflangs.length && !hreflangs.some((h) => h.lang === "x-default")) fail(`${route} declares hreflang links without an x-default`);
+    }
 
     // Internal links and resources.
     for (const match of html.matchAll(/\b(?:href|src)="([^"]*)"/g)) {
@@ -164,19 +181,23 @@ if (!fs.existsSync(outRoot)) {
   const robots = fs.existsSync(path.join(outRoot, "robots.txt")) ? fs.readFileSync(path.join(outRoot, "robots.txt"), "utf8") : "";
   if (!robots.includes(`Sitemap: ${site.url}/sitemap.xml`)) fail("robots.txt does not advertise the sitemap");
 
-  // Feed sanity.
-  const feedFile = path.join(outRoot, "feed.xml");
-  if (fs.existsSync(feedFile)) {
+  // Feed sanity, one feed per edition.
+  for (const feedRel of ["feed.xml", "zh/feed.xml"]) {
+    const feedFile = path.join(outRoot, feedRel);
+    if (!fs.existsSync(feedFile)) continue;
     const xml = fs.readFileSync(feedFile, "utf8");
-    if (!xml.startsWith("<?xml")) fail("feed.xml does not start with an XML declaration");
+    if (!xml.startsWith("<?xml")) fail(`${feedRel} does not start with an XML declaration`);
     const ids = [...xml.matchAll(/<id>([^<]+)<\/id>/g)].map((m) => m[1]);
-    if (new Set(ids).size !== ids.length) fail("feed.xml contains duplicate entry ids");
+    if (new Set(ids).size !== ids.length) fail(`${feedRel} contains duplicate entry ids`);
+    if (ids.length < 2) fail(`${feedRel} has no entries`);
     for (const link of [...xml.matchAll(/<link href="([^"]+)"/g)].map((m) => m[1])) {
-      if (!link.startsWith(site.url + "/")) fail(`feed.xml link is not absolute on the site origin: ${link}`);
+      if (!link.startsWith(site.url + "/")) fail(`${feedRel} link is not absolute on the site origin: ${link}`);
       const route = link.slice(site.url.length);
-      if (route !== "/feed.xml" && !pages.has(route)) fail(`feed.xml links to a missing page: ${route}`);
+      if (!route.endsWith("/feed.xml") && !pages.has(route)) fail(`${feedRel} links to a missing page: ${route}`);
     }
   }
+  const zhPages = [...pages.keys()].filter((r) => r.startsWith("/zh/")).length;
+  const enPages = [...pages.keys()].filter((r) => !r.startsWith("/zh/") && r !== "/404.html").length;
 
   // Repository catalog consistency.
   const names = repos.repos.map((r) => r.name);
@@ -201,7 +222,7 @@ if (!fs.existsSync(outRoot)) {
   }
 
   if (!failures.length) {
-    console.log(`Site checks passed: ${htmlFiles.length} HTML pages, ${pages.size} routes, ${quarantined.length} quarantined source file(s) kept out of the build, ${names.length} repositories catalogued.`);
+    console.log(`Site checks passed: ${htmlFiles.length} HTML pages (${enPages} English, ${zhPages} Chinese), ${quarantined.length} quarantined source file(s) kept out of the build, ${names.length} repositories catalogued.`);
   }
 }
 

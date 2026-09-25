@@ -2,25 +2,26 @@
 layout: layouts/base.njk
 ---
 {%- set meta = sections[section] -%}
+{%- set pageLang = lang or t.lang -%}
 <article class="article shell">
   <header class="article-header">
-    <p class="eyebrow"><a href="{{ meta.url }}">{{ meta.label }}</a>{% if kind %} · {{ kind }}{% endif %}</p>
+    <p class="eyebrow"><a href="{{ localePrefix }}{{ meta.url }}">{{ meta[localeCode].label }}</a>{% if kind %} · {{ kind }}{% endif %}</p>
     <h1>{{ title }}</h1>
     {% if summary %}<p class="lede">{{ summary }}</p>{% endif %}
     <dl class="article-meta">
-      {% if date %}<div><dt>Published</dt><dd><time datetime="{{ date | isoDate }}">{{ date | readableDate(lang or site.lang) }}</time></dd></div>{% endif %}
-      {% if updated %}<div><dt>Updated</dt><dd><time datetime="{{ updated | isoDate }}">{{ updated | readableDate(lang or site.lang) }}</time></dd></div>{% endif %}
-      {% if status %}<div><dt>Status</dt><dd>{{ status }}</dd></div>{% endif %}
-      {% if project_status %}<div><dt>Project</dt><dd><span class="badge badge-project">{{ project_status | labelize }}</span></dd></div>{% endif %}
-      {% if conclusion_status %}<div><dt>Conclusion</dt><dd><span class="badge badge-conclusion">{{ conclusion_status | labelize }}</span></dd></div>{% endif %}
-      {% if evidence_availability %}<div><dt>Evidence</dt><dd>{{ evidence_availability | labelize }}</dd></div>{% endif %}
-      {% if publication_status %}<div><dt>Document</dt><dd>{{ publication_status | labelize }}</dd></div>{% endif %}
+      {% if date %}<div><dt>{{ t.labels.published }}</dt><dd><time datetime="{{ date | isoDate }}">{{ date | readableDate(pageLang) }}</time></dd></div>{% endif %}
+      {% if updated %}<div><dt>{{ t.labels.updated }}</dt><dd><time datetime="{{ updated | isoDate }}">{{ updated | readableDate(pageLang) }}</time></dd></div>{% endif %}
+      {% if status %}<div><dt>{{ t.labels.status }}</dt><dd>{{ status }}</dd></div>{% endif %}
+      {% if project_status %}<div><dt>{{ t.labels.project }}</dt><dd><span class="badge badge-project">{{ project_status | tv(t) }}</span></dd></div>{% endif %}
+      {% if conclusion_status %}<div><dt>{{ t.labels.conclusion }}</dt><dd><span class="badge badge-conclusion">{{ conclusion_status | tv(t) }}</span></dd></div>{% endif %}
+      {% if evidence_availability %}<div><dt>{{ t.labels.evidence }}</dt><dd>{{ evidence_availability | tv(t) }}</dd></div>{% endif %}
+      {% if publication_status %}<div><dt>{{ t.labels.document }}</dt><dd>{{ publication_status | tv(t) }}</dd></div>{% endif %}
     </dl>
     {% if repository or live or education %}
     <p class="article-links">
-      {% if repository %}<a class="chip" href="{{ repository }}">Repository ↗</a>{% endif %}
-      {% if live %}<a class="chip" href="{{ live }}">Live site ↗</a>{% endif %}
-      {% if education %}<a class="chip" href="{{ education }}">Catalog record</a>{% endif %}
+      {% if repository %}<a class="chip" href="{{ repository }}">{{ t.labels.repository }}</a>{% endif %}
+      {% if live %}<a class="chip" href="{{ live }}">{{ t.labels.live }}</a>{% endif %}
+      {% if education %}<a class="chip" href="{{ education }}">{{ t.labels.catalog }}</a>{% endif %}
     </p>
     {% endif %}
   </header>
@@ -28,16 +29,16 @@ layout: layouts/base.njk
     {{ content | safe }}
   </div>
   {% if authorship or editorial_material or text_integrity %}
-  <aside class="provenance" aria-label="Provenance">
-    <p class="eyebrow">Provenance</p>
+  <aside class="provenance" aria-label="{{ t.labels.provenance }}">
+    <p class="eyebrow">{{ t.labels.provenance }}</p>
     <ul>
-      {% if authorship %}<li>Authorship: {{ authorship | labelize }}</li>{% endif %}
-      {% if editorial_material and editorial_material != "none" %}<li>Later editorial material: {{ editorial_material | labelize }}, kept separate from the original text</li>{% endif %}
-      {% if text_integrity %}<li>Text integrity: {{ text_integrity | labelize }}</li>{% endif %}
+      {% if authorship %}<li>{{ t.labels.authorship }}: {{ authorship | tv(t) }}</li>{% endif %}
+      {% if editorial_material and editorial_material != "none" %}<li>{{ t.labels.editorial }}: {{ editorial_material | tv(t) }}, {{ t.labels.editorialNote }}</li>{% endif %}
+      {% if text_integrity %}<li>{{ t.labels.integrity }}: {{ text_integrity | tv(t) }}</li>{% endif %}
     </ul>
   </aside>
   {% endif %}
   <footer class="article-footer">
-    <a href="{{ meta.url }}">← Back to {{ meta.label }}</a>
+    <a href="{{ localePrefix }}{{ meta.url }}">{{ t.labels.backTo }} {{ meta[localeCode].label }}</a>
   </footer>
 </article>
